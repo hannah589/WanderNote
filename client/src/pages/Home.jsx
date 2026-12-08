@@ -1,63 +1,29 @@
 import { useState, useEffect } from "react";
 import { Link } from 'react-router-dom'
-//import SearchForm from "../components/SearchForm"
 import HeroSection from "../components/HeroSection";
 import Container from '../components/Container'
 import DestinationCard from '../components/DestinationCard'
 import styles from './Home.module.css'
 import { Compass, Parasol, BuildingComplex, Landmark, MountainSnow, Trees, ArrowRight } from 'lucide-react';
+import { useDestinations } from "../context/DestinationsContext";
 
-// Redux: useSelector and useDispatch 
-import { useSelector, useDispatch } from 'react-redux'; 
-// fetchDestinationList = gets destinations from the API
-// selectAllDestinations = gets destinations from Redux state
-import { selectAllDestinations, fetchDestinationList } from '../slices/destinationSlice';
 
 function Home() {
   //state for category selection
   const [selectedCategory, setSelectedCategory] = useState("all");
 
-  // useDispatch lets us send actions to Redux
-  const dispatch = useDispatch();
+  const { destinationsList, getAllDestinations } = useDestinations();
 
-  // Get all destinations from the Redux selector state
-  const destinations = useSelector(selectAllDestinations);
-  // to see redux loading, idle states etc.
-  const status = useSelector((state) => state.destination.status);
-  //to see redux errors
-  const error = useSelector((state) => state.destination.error);
-  console.log("Destinations:", destinations);
-
-  // Get destinations from API with the dispatch function
+  // Get destinations from API
   useEffect(() => {
-    dispatch(fetchDestinationList());
-  }, [dispatch]);
-
-  // Display redux loading message while fetching destinations
-  if (status === 'loading') {
-    return (
-      <div className={styles.loading}>
-        <div className={styles.spinner}></div>
-        <p>Loading destinations...</p>
-      </div>
-    );
-  }
-
-  // Display redux error if fetching destinations fails
-  if (status === 'failed') {
-    return (
-      <div className={styles.loading}>
-        <p>Unable to load destinations.</p>
-        <p>{error}</p>
-      </div>
-    );
-  }
+    getAllDestinations();
+  }, []);
 
   //filter category based off the category field, in the destinations database
   const filteredDestinations =
   selectedCategory === "all"
-    ? destinations
-    : destinations.filter(
+    ? destinationsList
+    : destinationsList.filter(
         (destination) =>
           destination.category?.toLowerCase() === selectedCategory
       );

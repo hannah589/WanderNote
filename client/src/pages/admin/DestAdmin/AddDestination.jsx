@@ -1,13 +1,15 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { useDispatch } from 'react-redux';
-import { addNewDestination } from '../../../slices/destinationSlice';
-import { alpha, is_Empty } from '../../../utils/validation';
+import { useDestinations } from '../../../context/DestinationsContext';
 import Button from '../../../components/Button';
+
+import destinationSchema from '../../../../validation/destinationSchema';
+import { validate } from '../../../utils/validate';
 
 function AddDestination() {
   const navigate = useNavigate();
-  const dispatch = useDispatch();
+
+  const { addDestination } = useDestinations();
 
   const [formData, setFormData] = useState({
     city: '',
@@ -17,8 +19,10 @@ function AddDestination() {
     description: '',
     image: '',
     tourismUrls: '',
-    errors: {}
   });
+
+  const [errors, setErrors] = useState({});
+  const [serverError, setServerError] = useState({});
 
   //deconstruct the form state
   const {
@@ -29,57 +33,38 @@ function AddDestination() {
     description,
     image,
     tourismUrls,
-    errors
   } = formData;
 
+
   //track change from form fields
-  function onChange(e){
+  function onChange(e) {
+    const { name, value } = e.target;
+
     setFormData({
-      ...formData, [e.target.name]: e.target.value}
-    );
+      ...formData,
+      [name]: value
+    });
+
+    // Clear the field's validation error
+    setErrors(prev => ({
+      ...prev,
+      [name]: ''
+    }));
+
+    // Clear the general server error
+    setServerError('');
   }
 
   //handle submit function
   async function handleSubmit(e){
     e.preventDefault();
 
-    const errors = {};
-
-    // Required field validation
-    if (is_Empty(city)) {
-      errors.city = 'The city field is required.';
-    } else if (alpha(city)) {
-      errors.city = 'City cannot contain any special characters.';
-    }
-
-    if (is_Empty(country)) {
-      errors.country = 'The country field is required.';
-    }
-
-    if (is_Empty(description)) {
-      errors.description = 'The description field is required.';
-    }
-
-    if (is_Empty(continent)) {
-      errors.continent = 'Please select a continent.';
-    }
-
-    if (is_Empty(category)) {
-      errors.category = 'Please select a category.';
-    }
-
-    // Stop submission if validation fails
-    if (Object.keys(errors).length > 0) {
-      setFormData(prev => ({
-        ...prev,
-        errors
-      }));
-      return;
-    }
+    const newErrors = validate(destinationSchema, formData);
+    setErrors(newErrors);
+    if (Object.keys(newErrors).length > 0) return;
 
     // Default image
-    const defaultImage =
-      'https://images.pexels.com/photos/102159/pexels-photo-102159.jpeg';
+    const defaultImage = 'https://images.pexels.com/photos/102159/pexels-photo-102159.jpeg';
 
     // Create destination object
     const newDestination = {
@@ -88,17 +73,22 @@ function AddDestination() {
       description,
       continent,
       category,
-      image: is_Empty(image) ? defaultImage : image,
+      image: image.trim() ? image : defaultImage,
       tourismUrls: tourismUrls ? [tourismUrls] : []
     };
 
     try {
       // Dispatch Redux action
-      await dispatch(addNewDestination(newDestination)).unwrap();
+      await addDestination(newDestination);
       // Redirect after successful addition
       navigate('/destinations');
     } catch (error) {
       console.error('Error adding destination:', error);
+
+      const message = error.response?.data?.message;
+      setServerError(
+        message || 'Unable to add destination. Please try again.'
+      );
     }
   };
 
@@ -108,8 +98,7 @@ function AddDestination() {
           <h3>Add destination</h3>
         </div>
 
-        <form onSubmit={handleSubmit}>
-
+        <form onSubmit={handleSubmit} noValidate>
           <div className="formInputs">
 
             <div className="input-group">
@@ -122,10 +111,10 @@ function AddDestination() {
                 name="city"
                 value={city}
                 onChange={onChange}
-                className={`form-control ${errors.city ? 'invalid' : 'valid'}`}
+                className={errors.city ? "inputError" : ""}
               />
               {errors.city && (
-                <p className={errors.city ? "inputError" : ""}>{errors.city}</p>
+                <p className={errors.city ? "errorMessage" : ""}>{errors.city}</p>
               )}
             </div>
 
@@ -139,10 +128,10 @@ function AddDestination() {
                 name="country"
                 value={country}
                 onChange={onChange}
-                className={`form-control ${errors.country ? 'invalid' : 'valid'}`}
+                className={errors.country ? "inputError" : ""}
               />
               {errors.country && (
-                <p className={errors.country ? "inputError" : ""}>{errors.country}</p>
+                <p className={errors.country ? "errorMessage" : ""}>{errors.country}</p>
               )}
             </div>
 
@@ -156,10 +145,10 @@ function AddDestination() {
                 name="description"
                 value={description}
                 onChange={onChange}
-                className={`form-control ${errors.description ? 'invalid' : 'valid'}`}
+                className={errors.description ? "inputError" : ""}
               />
               {errors.description && (
-                <p className={errors.description ? "inputError" : ""}>{errors.description}</p>
+                <p className={errors.description ? "errorMessage" : ""}>{errors.description}</p>
               )}
             </div>
 
@@ -172,6 +161,7 @@ function AddDestination() {
                 name="image"
                 value={image}
                 onChange={onChange}
+                className={errors.image ? "inputError" : ""}
               />
             </div>
 
@@ -183,6 +173,7 @@ function AddDestination() {
                 name="continent"
                 value={continent}
                 onChange={onChange}
+                className={errors.continent ? "inputError" : ""}
               >
                 <option value="">Select a continent</option>
                 <option value="Asia">Asia</option>
@@ -194,7 +185,7 @@ function AddDestination() {
                 <option value="Antarctica">Antarctica</option>
               </select>
               {errors.continent && (
-                <p className={errors.continent ? "inputError" : ""}>{errors.continent}</p>
+                <p className={errors.continent ?  "errorMessage" : ""}>{errors.continent}</p>
               )}
             </div>
 
@@ -206,6 +197,7 @@ function AddDestination() {
                 name="category"
                 value={category}
                 onChange={onChange}
+                className={errors.category ? "inputError" : ""}
               >
                 <option value="">Select a category</option>
                 <option value="Beach">Beach</option>
@@ -215,7 +207,7 @@ function AddDestination() {
                 <option value="Nature">Nature</option>
               </select>
               {errors.category && (
-                <p className={errors.category ? "inputError" : ""}>{errors.category}</p>
+                <p className={errors.category ?  "errorMessage" : ""}>{errors.category}</p>
               )}
             </div>
 
@@ -228,10 +220,17 @@ function AddDestination() {
                 name="tourismUrls"
                 value={tourismUrls}
                 onChange={onChange}
+                className={errors.tourismUrls ? "inputError" : ""}
               />
+              {errors.tourismUrls && (
+                <p className={errors.tourismUrls ?  "errorMessage" : ""}>{errors.category}</p>
+              )}
             </div>
-
           </div>
+
+          {serverError && (
+            <p className="errorMessage">{serverError}</p>
+          )}
 
           <div className="btnContainer">
             <Button type="submit" value="Add Destination">

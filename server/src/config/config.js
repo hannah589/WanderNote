@@ -2,6 +2,8 @@
 //require the .env var from .env file
 require('dotenv').config();
 
+const isProduction = process.env.NODE_ENV === 'production';
+
 module.exports = {
   port: process.env.PORT,
 
@@ -16,14 +18,16 @@ module.exports = {
       port: process.env.DB_PORT,
       dialect: process.env.DIALECT,
 
-      dialectOptions: {
-      ssl: process.env.TIDB_ENABLE_SSL === 'true'
+      dialectOptions: isProduction 
         ? {
-            minVersion: 'TLSv1.2',
-            rejectUnauthorized: true
-          }
-        : null
-    }
+          ssl: process.env.TIDB_ENABLE_SSL === 'true'
+            ? {
+                minVersion: 'TLSv1.2',
+                rejectUnauthorized: true
+              }
+            : null
+          } 
+        : {}
     } 
   },
   

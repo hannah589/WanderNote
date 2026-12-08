@@ -8,7 +8,7 @@ const authController = require("../controllers/auth");
 
 // import joi validations to add to routes
 const validate = require("../middleware/validate");
-const { registerSchema, loginSchema } = require("../validations/authValidation");
+const { registerSchema, loginSchema } = require("../validations/validation");
 
 // Name: Login
 // Path: /api/auth/login

@@ -2,6 +2,8 @@ import { useState } from "react";
 import { UserContext } from "./UserContext.jsx";
 import axios from 'axios';
 
+const baseURL = `${import.meta.env.VITE_API_URL}/users`;
+
 export const UserProvider = ({ children }) => {
   const [userList, setUserList] = useState([]);
 
@@ -10,7 +12,7 @@ export const UserProvider = ({ children }) => {
     console.log('Add user - UserProvider.jsx', newUserData);
 
     try {
-      const res = await axios.post('http://localhost:3001/api/users/add', newUserData);
+      const res = await axios.post(`${baseURL}/add`, newUserData);
       console.log('CONTEXT - Add User:', res.data);
       const newUser = [...userList, res.data];
       setUserList(newUser);
@@ -27,15 +29,14 @@ export const UserProvider = ({ children }) => {
 
     try {
       //get req to hit get all api endpoint
-      const res = await axios.get('http://localhost:3001/api/users'
-      );
+      const res = await axios.get(baseURL);
       //log data to console
       console.log('Get all Users:', res.data);
       //set and add all the data to the UserList state
       setUserList(res.data);
       return res.data
     } catch (error) {
-      console.error('Error getting all Users:', error);
+      console.error('Error getting all Users:', error.response?.data || error);
       throw error;
     }
   };
@@ -45,7 +46,7 @@ export const UserProvider = ({ children }) => {
     console.log('getUsersById - UsersProvider.jsx');
 
     try {
-      const res = await axios.get(`http://localhost:3001/api/users/${id}`);
+      const res = await axios.get(`${baseURL}/${id}`);
       console.log('Get User by ID:', res.data);
       return res.data;
     } catch (error) {
@@ -60,7 +61,7 @@ export const UserProvider = ({ children }) => {
     try {
       //encodeURIComponent, to contain spaces in the url
       const res = await axios.get(
-        `http://localhost:3001/api/users/name/${encodeURIComponent(name)}`
+        `${baseURL}/name/${encodeURIComponent(name)}`
       );
       console.log('Get User by name:', res.data);
       return res.data;
@@ -76,7 +77,7 @@ export const UserProvider = ({ children }) => {
     const id = Number(updatedUser.id);
 
     try {
-      const res = await axios.put(`http://localhost:3001/api/users/edit/${id}`, updatedUser);
+      const res = await axios.put(`${baseURL}/edit/${id}`, updatedUser);
       console.log('User updated:', res.data);
 
       // Update the User in state
@@ -108,7 +109,7 @@ export const UserProvider = ({ children }) => {
 
     try {
       //send request to api
-      await axios.delete(`http://localhost:3001/api/users/delete/${id}`);
+      await axios.delete(`${baseURL}/delete/${id}`);
 
       // Remove User from state using filter to create a new array without the the product that has the matching id
       setUserList((prevList) =>

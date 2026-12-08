@@ -1,4 +1,3 @@
-/*
 const express = require("express")
 const router = express.Router()
 
@@ -16,14 +15,12 @@ router.post("/", auth, controller.postFavourite)
 //GET: favourite notes by id
 router.get("/:id", auth, controller.getFavouriteById)
 
-//PUT: update favourite notes by Id
+//PUT: update favourite by id
 //auth only access
 router.put("/:id", auth, controller.putFavourite)
 
 //DELETE favourite notes by id
-//admin only access
+//auth only access
 router.delete("/:id", auth, controller.deleteFavourite)
 
 module.exports = router
-//require in server.js
-*/

@@ -181,6 +181,9 @@ Favourite.belongsTo(Destination, {
 });
 */
 
+//log out the models
+//console.log(sequelize.models)
+
 //Set up access variables
 //add sequelize to our db object, to access sequelize connection
 db.sequelize = sequelize;

@@ -1,5 +1,5 @@
 const db = require("../models/models");
-//get the User model from the database
+//get/destructure the User model from the database
 const { User } = db.sequelize.models;
 
 const bcrypt = require("bcrypt");

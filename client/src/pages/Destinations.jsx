@@ -1,41 +1,34 @@
 import { useEffect } from "react";
+import PageHeader from "../components/PageHeader";
 import Container from '../components/Container'
 import DestinationCard from '../components/DestinationCard'
-
-// Redux: useSelector and useDispatch 
-import { useSelector, useDispatch } from 'react-redux'; 
-// fetchDestinationList = gets destinations from the API
-// selectAllDestinations = gets destinations from Redux state
-import { selectAllDestinations, fetchDestinationList } from '../slices/destinationSlice';
+import { useDestinations } from "../context/DestinationsContext";
 
 function Destinations() {
 
-  // useDispatch lets us send actions to Redux
-  const dispatch = useDispatch();
+  //destruct the values from the useDestinations context provider, to use the state and functions
+  const { destinationsList, getAllDestinations } = useDestinations();
 
-  // Get all destinations from the Redux selector state
-  const destinations = useSelector(selectAllDestinations);
-
-  // Get destinations from API with the dispatch function
+  //use effect to get all destinations from the server, when the page mounts and mount when state changes
   useEffect(() => {
-    dispatch(fetchDestinationList());
-  }, []);
+    getAllDestinations();
+  }, [getAllDestinations]);
   
   //number of destinations
-  const results = destinations.length;
+  const results = destinationsList.length;
 
   return (
     <>
-      <section className="hero-section">
-        <h2>Explore destinations across the world</h2>
-        <p>Discover vibrant cities, cultural capitals, peaceful sanctuaries, and breathtaking natural wonders across all seven continents</p>
-      </section>
+      <PageHeader 
+        title="Explore destinations across the world"
+        subtitle="Discover vibrant cities, cultural capitals, peaceful sanctuaries, and breathtaking natural wonders across all seven continents"
+      />
 
       <section>
         <p>{`Results (${results})`}</p>
         <Container>
           {
-            destinations.map((d)=>(
+            destinationsList.map((d)=>(
               <DestinationCard
                 key={d.id}
                 id={d.id}

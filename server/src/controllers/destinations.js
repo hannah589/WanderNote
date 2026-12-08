@@ -18,7 +18,7 @@ module.exports = {
         tourismUrls,
       } = req.body;
 
-      // .create() method allows us to send/add data to the database.
+      // .create() method will get a. response back from the db, it will allow us to send/add data to the database.
       // This will be saved to the Model - table in the database
       // The object contains the columns and values needed
       const destination = await Destination.create({
@@ -189,7 +189,9 @@ module.exports = {
       // return the matching destinations and response status 200
       res.status(200).json(list);  
     } catch (error) {
-      internalServerError(error, res);
+      res.status(500).json({
+      message: "Search failed"
+    });
     }
   },
 

@@ -1,0 +1,11 @@
+.signIn{
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-direction: column;
+  gap: 1em;
+  background-color: var(--color-surface-dim);
+  border-radius: var(--border-radius-medium);
+  height: 30vh;
+  margin-top: 3em;
+}

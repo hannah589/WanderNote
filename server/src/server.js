@@ -37,7 +37,7 @@ app.use(express.json());
 //set up the server to handle urlencoded data
 app.use(express.urlencoded({ extended: true }));
 
-//test: http://localhost:3001/
+//test: tidb: http://localhost:3001/ localhost: 4000
 app.get("/", (req, res) => {
   res.status(200).send("WanderNote API is working!");
 });
@@ -47,7 +47,6 @@ app.use("/api/auth", authRoutes);
 app.use('/api/admin', adminRoutes);
 app.use("/api/users", usersRoutes);
 app.use("/api/destinations", destinationsRoutes);
-
 //app.use("/api/favourites", favouritesRoutes);
 
 //sequelize.sync() tells sequelize to create the tables, if they doesn't exist.

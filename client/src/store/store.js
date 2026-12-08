@@ -3,7 +3,6 @@
 // We need to bring in configureStore from @reduxjs/toolkit
 import { configureStore } from '@reduxjs/toolkit';
 // Import reducers from our slices
-import destinationReducer from '../slices/destinationSlice';
 import authReducer from '../slices/authSlice';
 import adminReducer from '../slices/adminSlice';
 //import noteReducer from '../slices/noteSlice';
@@ -12,7 +11,6 @@ import adminReducer from '../slices/adminSlice';
 // makes the slices available to the entire app. Connected to the provider, the provider provides the store, in main.jsx
 export const store = configureStore({
   reducer: {
-    destination: destinationReducer,
     auth: authReducer,
     admin: adminReducer
   },

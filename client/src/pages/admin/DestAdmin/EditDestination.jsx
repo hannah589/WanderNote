@@ -1,9 +1,6 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
-import { useSelector, useDispatch} from 'react-redux';
-import { updateDestination, selectSingleDestination } from '../../../slices/destinationSlice';
-// Bring in validation functions
-import { alpha, is_Empty } from '../../../utils/validation';
+import { useDestinations } from "../../../context/DestinationsContext";
 import Button from '../../../components/Button'
 
 function EditDestination() {
@@ -16,38 +13,59 @@ function EditDestination() {
   //use useNavigate
   const navigate = useNavigate();
 
-  // use the dispatch
-  const dispatch = useDispatch();
-
-  // Get single destination from Redux
-  const destination = useSelector((state) => selectSingleDestination(state, id));
-  console.log('EditDestination.jsx:', destination);
+  //get functions from context
+  const { getDestinationById, updateDestination } = useDestinations();
 
   // Create states for form and set the initial data from the db. some data might have nothing. use the or blank string
   const [formData, setFormData] = useState({
-    id: destination?.id,
-    city: destination?.city || '',
-    country: destination?.country || '',
-    continent: destination?.continent || '',
-    category: destination?.category || '',
-    description: destination?.description || '',
-    image: destination?.image || '',
-    tourismUrls: destination?.tourismUrls || '',
+    id: '',
+    city: '',
+    country: '',
+    continent: '',
+    category: '',
+    description: '',
+    image: '',
+    tourismUrls: '',
     errors: {}
   });
 
-  // Track the request status
-  const [requestState, setRequestState] = useState('idle');
+  useEffect(()=>{
+    async function fetchDestination() {
+      //wait for api response
+      //get the destination using the id from the url
+      try {
+        const destination = await getDestinationById(id);
+        console.log(destination)
 
-  //check if we have a destination
-  if(!destination){
-    return (
-      <section className='text-danger'>
-        <h2>No destination found!</h2>
-      </section>
-    )
-  }
+        //check if we have a destination
+        if(!destination){
+          return (
+            <section className='text-danger'>
+              <h2>No destination found!</h2>
+            </section>
+          )
+        }
 
+        setFormData({
+          id: destination?.id,
+          city: destination?.city || '',
+          country: destination?.country || '',
+          continent: destination?.continent || '',
+          category: destination?.category || '',
+          description: destination?.description || '',
+          image: destination?.image || '',
+          tourismUrls: destination?.tourismUrls || '',
+          errors: {}
+        })
+      } catch (error) {
+        console.error('Error loading destination:', error);
+      }
+    }
+
+
+    fetchDestination()
+  },[id, getDestinationById])
+  
   // Destructure the form data.
   const { city, country, continent, category, description, image, tourismUrls, errors } = formData;
 
@@ -57,30 +75,18 @@ function EditDestination() {
       ...formData, [e.target.name]: e.target.value}
     );
   }
-
-  const canSave = country !== '' && requestState === 'idle';
   
   async function handleSubmit(e){
     e.preventDefault();
     // Check that the function is called
     console.log('HandleSubmit - EditDestination.jsx - Running');
 
-    //validations
-    if(is_Empty(country)){
-      console.log('Name field empty');
-      setFormData({...formData, errors: { country: 'You must enter the name of the country...'} });
-      return;
-    } else {
-      setFormData({...formData, errors: { country: 'You must enter a country'} });
-    }
+    // Clear any previous errors
+    setFormData(prev => ({
+      ...prev,
+      errors: {}
+    }));
 
-    if(alpha(country)){
-      console.log('Country contains special characters');
-      setFormData({...formData, errors: {country: 'Cannot include any special characters. Alpha characters only. '}});
-      return;
-    } else {
-      setFormData({...formData, errors: { country: ''} });
-    }
     
     // Create a newDestination object. 
     //It replace the current object in the db, to update.
@@ -97,26 +103,13 @@ function EditDestination() {
       .map(url => url.trim())
       .filter(url => url !== '')
     }
-    // Log out our new destination
-    console.log(updDestination);
-    
-    //send updDestination to redux state/API.
-    try {
-      if(canSave){
-        console.log('Can update.... Updating...');
-        setRequestState('pending')
-        await dispatch(updateDestination(updDestination)).unwrap();
-        navigate(`/destinations/${id}`);
-      } else {
-        console.log('Cannot update...');
-        return;
-      }
-    } catch (err) {
-      console.log('Failed to update destination', err);
-      
-    } finally{
-      setRequestState('idle');
-    }
+  
+    //check before sending the updated destination
+    console.log(updDestination)
+    //send the updated dest to our state or API
+    updateDestination(updDestination)
+    //redirect user to dest page after submit
+    navigate('/destinations')
   }
 
   return (

@@ -122,6 +122,7 @@ svg{
   --font-weight-bold: 700; 
   --font-weight-extrabold: 800; 
 
+  --border-radius-medium: 24px;
 
   /* --- Color Palette --- */
   /* Primary & Brand Accents */
@@ -390,24 +391,11 @@ section{
 }
 
 /* Form input error  */
-/* Invalid input */
-.form-control.invalid {
-  border: 1px solid #dc2626;
-  background-color: #fffafa;
-}
-
-/* Error message */
-.errorMessage {
-  color: #dc2626;
-  font-size: 13px;
-  margin: 6px 0 0;
-  font-weight: 400;
-}
-
 /* Input group */
 .input-group {
   display: flex;
   flex-direction: column;
+  gap: 6px;
   margin-bottom: 20px;
 }
 
@@ -425,8 +413,14 @@ section{
 }
 
 /* Invalid select */
-.input-group select.invalid {
-  border-color: #dc2626;
+.inputError {
+  border-color: #d93025 !important;
+}
+
+.errorMessage {
+  color: #d93025;
+  font-size: 12px;
+  margin: 0;
 }
 
 /* Focus select */

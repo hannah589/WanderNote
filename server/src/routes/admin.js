@@ -7,6 +7,7 @@
 
 // Bring in express, fs, multer
 const express = require('express');
+const config = require('../config/config');
 const fs = require('fs');
 const multer = require('multer');
 
@@ -45,7 +46,7 @@ router.get('/getImageURL/:filename', (req, res) => {
   console.log('/api/admin/getImageURL - GET');
   const image = req.params.filename;
   console.log(image);
-  const url = `http://localhost:3001/uploads/${image}`;
+  const url = `http://localhost:${config.port}/uploads/${image}`;
   console.log(url);
   res.status(200).send(url);
 });
