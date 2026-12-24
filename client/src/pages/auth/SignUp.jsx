@@ -121,9 +121,9 @@ function SignUp() {
                 placeholder="Last Name"
                 value={lastName}
                 onChange={onChange}
-                className={`form-control ${errors.lastName ? "is-invalid" : ""}`}
+                className={errors.lastName ? "inputError" : ""}
               />
-              {errors.lastName && <div className="invalid-feedback">{errors.lastName}</div>}
+              {errors.lastName && <p className={errors.lastName ? "errorMessage" : ""}>{errors.lastName}</p>}
             </div>
 
             <div className="input-group">
@@ -135,9 +135,9 @@ function SignUp() {
                 placeholder="email@somewhere.com"
                 value={email}
                 onChange={onChange}
-                className={`form-control ${errors.email ? "is-invalid" : ""}`}
+                className={errors.email ? "inputError" : ""}
               />
-              {errors.email && <div className="invalid-feedback">{errors.email}</div>}
+              {errors.email && <div className={errors.email ? "errorMessage" : ""}>{errors.email}</div>}
             </div>
 
             <div className="input-group">
@@ -149,6 +149,7 @@ function SignUp() {
                 placeholder="Image URL"
                 value={image}
                 onChange={onChange}
+                className={errors.image ? "inputError" : ""}
               />
               {errors.image && <p className={errors.image ? "errorMessage" : ""}>{errors.image}</p>}
             </div>

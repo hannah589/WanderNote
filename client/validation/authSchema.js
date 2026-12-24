@@ -6,15 +6,15 @@ export const loginSchema = Joi.object({
     .trim()
     .email({ minDomainSegments: 2 }).required()
     .messages({
-      'string.empty': 'Required field',
-      'any.required': 'Required field',
+      'string.empty': 'Email is required',
+      'any.required': 'Email is required',
     }),
 
   password: Joi.string()
     .required()
     .messages({
-      'string.empty': 'Required field',
-      'any.required': 'Required field',
+      'string.empty': 'Password is required',
+      'any.required': 'Password is required',
     })
 });
 

@@ -1,12 +1,7 @@
-import { useState } from 'react';
 import styles from './HeroSection.module.css';
 import SearchForm from './SearchForm';
-import SearchResultsList from './SearchResultsList';
-
 
 function HeroSection({ title, subtitle, bgImage }) {
-  const [results, setResults] = useState([])
-
   return (
     <>
       <div 
@@ -18,7 +13,6 @@ function HeroSection({ title, subtitle, bgImage }) {
           <p>{subtitle}</p>
           <div>
             <SearchForm />
-            <SearchResultsList results={results}/>
           </div>
         </div>
       </div>

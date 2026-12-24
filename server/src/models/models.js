@@ -183,6 +183,7 @@ Favourite.belongsTo(Destination, {
   foreignKey: "destinationId", 
 });
 
+/*
 //notes
 const Note = sequelize.define('Note', {
   id:{
@@ -237,8 +238,7 @@ Destination.hasMany(Note, {
 Note.belongsTo(Destination, {
   foreignKey: "destinationId", 
 });
-
-
+*/
 
 //log out the models
 //console.log(sequelize.models)

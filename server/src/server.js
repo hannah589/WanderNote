@@ -30,6 +30,7 @@ app.use(cors({
 app.use(helmet({
   crossOriginResourcePolicy: { policy: "cross-origin" }
 }));
+
 // This will allow the server to 'serve' the images
 app.use('/uploads', express.static('uploads', {
   crossOriginResourcePolicy: false
