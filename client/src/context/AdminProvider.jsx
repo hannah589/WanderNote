@@ -8,7 +8,7 @@ const adminURL = `${import.meta.env.VITE_API_URL}/admin`;
 
 export function AdminProvider({ children }){
   //store the url of the image used in the home page
-  const [homepageImage, setHomepageImage] = useState(() => localStorage.getItem('heroImage') || '') 
+  const [heroImage, setHeroImage] = useState(() => localStorage.getItem('heroImage') || '') 
   //store image list in an array in the server
   const [imageList, setImageList] = useState([]) 
 
@@ -24,31 +24,34 @@ export function AdminProvider({ children }){
     }
   };
 
-  async function fetchImageURL(imageName){
-    console.log('fetching image url:', imageName)
-    try {
-      const res = await axios.get(`${adminURL}/getImageURL/${imageName}`);
-      console.log(res.data)
-      setHomepageImage(res.data);
-      localStorage.setItem('heroImage', res.data)
-      return res.data
-    } catch (err) {
-      return err.message
-    }
-  };
+  async function fetchImageURL(imageName) {
+  console.log('Image name received:', imageName);
 
-  function setImage(){
-    const savedImage = localStorage.getItem('heroImage')
-    setHomepageImage(savedImage || "")
-  };
- 
+  try {
+    const res = await axios.get(
+      `${adminURL}/getImageURL/${encodeURIComponent(imageName)}`
+    );
+
+    console.log('API returned:', res.data);
+
+    setHeroImage(res.data);
+    localStorage.setItem('heroImage', res.data);
+
+    return res.data;
+
+  } catch (err) {
+    console.log('Fetch image URL error:', err);
+    throw err;
+  }
+}
+
   return(
     <AdminContext.Provider value={{
-      homepageImage,
+      heroImage,
+      setHeroImage,
       imageList,
       fetchImageList,
       fetchImageURL, 
-      setImage
     }}>
       {children}
     </AdminContext.Provider> 

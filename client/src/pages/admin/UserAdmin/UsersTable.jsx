@@ -27,6 +27,7 @@ function UsersTable() {
                 <th>Email</th>
                 <th>Admin</th>
                 <th>Image</th>
+                <th>Password</th>
                 <th>Edit</th>
                 <th>Delete</th>
               </tr>

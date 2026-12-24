@@ -7,7 +7,7 @@ const baseURL = `${import.meta.env.VITE_API_URL}/users`;
 export const UserProvider = ({ children }) => {
   const [userList, setUserList] = useState([]);
 
- 
+
   async function addUser(newUserData){
     console.log('Add user - UserProvider.jsx', newUserData);
 

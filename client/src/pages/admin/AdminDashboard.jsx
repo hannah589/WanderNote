@@ -1,27 +1,16 @@
 // Import needed components
 // Navigate / Outlet from react-router
-import { Navigate, Outlet } from 'react-router';
+import { Navigate, Outlet } from 'react-router-dom';
 import styles from './AdminDashboard.module.css';
-// useSelect from react-redux
-import { useSelector } from 'react-redux';
-
-// Import needed selectors from authSlice
-// import { selectUserError } from '../../../slices/userSlice';
-import { getIsAdmin, getIsAuth } from '../../slices/authSlice';
-// Import DashBoardLinks.jsx
+import { useAuth } from '../../context/AuthContext';
 import DashboardLinks from './DashboardLinks';
-// Create Users.jsx and open it
 
+function AdminDashboard() {
 
-const AdminDashboard = () => {
-
-  // use selectors
-  const isAdmin = useSelector(getIsAdmin);
-  const isAuth = useSelector(getIsAuth);
-  // const error = useSelector(selectUserError);
+  const { isAuth, isAdmin } = useAuth();
 
   // Redirect the user if they are not authenticated and not admin
-  if (!isAdmin && !isAuth){
+  if ( !isAuth && !isAdmin ){
     return <Navigate to='/login' />
   }
 

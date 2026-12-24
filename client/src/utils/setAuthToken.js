@@ -5,16 +5,13 @@
 import axios from "axios";
 
 const setAuthToken = token => {
-  //remove the bottom console.log, before uploading
-  console.log('setAuthToken - utils');
-  // log to see if we received a token
-  console.log(token);
   if(token){
-    // We want to add the token to our axios requests in the http header
+    // if we have a token, add the token to our axios requests in the http header
     // use the property 'x-auth-token'
     // This will create the key value pair: 'x-auth-token: token
     axios.defaults.headers.common['x-auth-token'] = token;
   } else {
+    //not there, remove from header
     delete axios.defaults.headers.common['x-auth-token'];
   }
 }

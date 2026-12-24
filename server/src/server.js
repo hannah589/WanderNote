@@ -18,16 +18,22 @@ const authRoutes = require("./routes/auth");
 const usersRoutes = require("./routes/users");
 const destinationsRoutes = require("./routes/destinations");
 const adminRoutes = require('./routes/admin');
-//const favouritesRoutes = require("./routes/favourites");
+const favouritesRoutes = require("./routes/favourites");
 
 //initialize express app
 const app = express();
 //secure cross-origin requests and data transfers between browsers and servers
-app.use(cors());
+app.use(cors({
+  crossOriginResourcePolicy: { policy: "cross-origin" }
+}));
 //helmet: It sets HTTP response headers to secure node/express apps.
-app.use(helmet());
+app.use(helmet({
+  crossOriginResourcePolicy: { policy: "cross-origin" }
+}));
 // This will allow the server to 'serve' the images
-app.use('/uploads', express.static('uploads'));
+app.use('/uploads', express.static('uploads', {
+  crossOriginResourcePolicy: false
+}));
 //use morgan logger
 app.use(morgan);
 
@@ -47,7 +53,7 @@ app.use("/api/auth", authRoutes);
 app.use('/api/admin', adminRoutes);
 app.use("/api/users", usersRoutes);
 app.use("/api/destinations", destinationsRoutes);
-//app.use("/api/favourites", favouritesRoutes);
+app.use("/api/favourites", favouritesRoutes);
 
 //sequelize.sync() tells sequelize to create the tables, if they doesn't exist.
 //start server

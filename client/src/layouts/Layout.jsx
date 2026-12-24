@@ -8,7 +8,7 @@ export default function Layout() {
     <div className="app-container">
       <Header branding="WanderNote" /> 
       <main>
-        <Outlet /> {/* Dynamic child pages render here */}
+        <Outlet />
       </main>
       <Footer />
     </div>

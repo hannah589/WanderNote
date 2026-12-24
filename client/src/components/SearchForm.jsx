@@ -1,35 +1,39 @@
 import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useDestinations } from "../context/DestinationsContext";
 import { MapPin } from 'lucide-react';
 import styles from './SearchForm.module.css';
 
-function SearchForm({ destinationList }) {
-  const [search, setSearch] = useState("");
-  const navigate = useNavigate();
+function SearchForm() {
+  const { searchDestinations } = useDestinations();
 
-  /*
-  const filteredDestinations = destinationList.filter((destination) =>
-    `${destination.city} ${destination.country}`
-      .toLowerCase()
-      .includes(search.toLowerCase())
-  );
+  //state to store what the users types, handles form input  
+  const [formInput, setFormInput] = useState("");
+  const [results, setResults] = useState([]);
 
-  function handleSearch(e) {
+ 
+  function onChange(e) {
+    setFormInput({
+      ...formInput,
+      [e.target.name]: e.target.value
+    });
+  }
+
+  async function handleSearch(e) {
     e.preventDefault();
+
+    try {
+      await searchDestinations(formInput.trim())
+      setResults
+    } catch(err) {
+      console.log(err)
+    }
   }
 
-  function handleDestinationClick(id) {
-    navigate(`/destinations/${id}`);
-  }
-
-  // put on form 
-    onSubmit={handleSearch}
-  */
   return (
     
     <form
       className={styles.searchForm}
-      
+      onSubmit={handleSearch}
     >
       <MapPin size={32} />
 
@@ -37,23 +41,9 @@ function SearchForm({ destinationList }) {
         type="text"
         placeholder="Where to next?"
         aria-label="Search destinations"
-        value={search}
-        onChange={(e) => setSearch(e.target.value)}
+        value={formInput}
+        onChange={onChange}
       />
-
-      {search && (
-        <div className={styles.results}>
-          {filteredDestinations.map((destination) => (
-            <button
-              type="button"
-              key={destination.id}
-              onClick={() => handleDestinationClick(destination.id)}
-            >
-              {destination.city}, {destination.country}
-            </button>
-          ))}
-        </div>
-      )}
 
       <button type="submit">
         Explore

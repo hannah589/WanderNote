@@ -25,7 +25,7 @@ router.post("/login", validate(loginSchema), authController.login);
 // Description: This route allows a user to register
 router.post("/register", validate(registerSchema), authController.register);
 
-// name: loadUser / get the user who is currently logged into the app 
+// name: loadUser / get the user who is logged into the app 
 // path: /api/auth
 // Request: GET
 // Type: private route (requires the user to be logged in)

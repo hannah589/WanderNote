@@ -1,5 +1,5 @@
 import { Pencil, Trash } from 'lucide-react';
-import { Link, useNavigate} from 'react-router';
+import { Link, useNavigate } from 'react-router-dom';
 import { useUser } from '../../../context/UserContext';
 import styles from "../admin.module.css";
 
@@ -47,6 +47,7 @@ function SingleUserData({ user }){
           <span className={styles.textMuted}>No image</span>
         )}
       </td>
+      <td>*****</td>
       <td>
         {/* 26. Create the link for editing users */}
         <Link to={`/admin/users-edit/${user.id}`}>

@@ -50,7 +50,7 @@ module.exports = {
       };
 
       // Sign the token
-      const token = User.prototype.signToken(payload);
+      const token = user.signToken(payload);
       console.log(token);
       res.json({ token });
     } catch (err) {
@@ -103,7 +103,7 @@ module.exports = {
       };
 
       // Sign the token
-      const token = User.prototype.signToken(payload);
+      const token = userRes.signToken(payload);
       console.log(token);
       res.status(200).json({ token });
     } catch (err) {
@@ -114,6 +114,7 @@ module.exports = {
   async loggedInUser(req, res) {
     try {
       // Set up options to remove the password when sending back the logged in user data
+      //uses sequelize attribute
       const options = {
         attributes: { exclude: ["password"] },
       };

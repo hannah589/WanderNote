@@ -28,8 +28,6 @@ function DarkModeBtn() {
           ? <> <LuSun className={styles.icon} aria-label="light mode"/> </>
           : <LuMoon className={styles.icon} aria-label="dark mode"/>}
       </button>
-      
-
     </>
   )
 }

@@ -26,19 +26,11 @@
   h1{
     margin-bottom: 12px;
   }
-  p{
-    font-size: 16px;
-  }
+
 }
 
-input{
-  margin-bottom: 6px;
-}
 
-.input-group label {
-  display: block;
-  margin-bottom: 5px;
-}
+
 
 .input-group input {
   width: 100%;

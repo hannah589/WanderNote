@@ -1,13 +1,10 @@
 // import useParam to read URL parameters
 import { useParams, Link } from "react-router-dom";
-import { useEffect } from "react";
+import { useState, useEffect } from "react";
 import { ExternalLink, MapPin, Pencil } from 'lucide-react';
 import Map from "../components/Map";
-// Import selector and actions/functions from redux Slice
-import { selectSingleDestination, getSingleDestination } from '../slices/destinationSlice';
-import { getIsAdmin,  getIsAuth } from '../slices/authSlice';
-// import redux hooks
-import { useSelector, useDispatch } from 'react-redux';
+import { useDestinations } from "../context/DestinationsContext";
+import { useAuth } from "../context/AuthContext";
 import styles from './DestinationsDetails.module.css'
 import Button from "../components/Button";
 
@@ -18,24 +15,23 @@ function DestinationDetails() {
   id = Number(id)
   console.log("URL id: ", id);
 
-  // Get single destinations from the Redux selector state
-  const singleDestination = useSelector((state) =>
-    selectSingleDestination(state, id)
-  );
+  const { isAuth, isAdmin } = useAuth();
 
-  //REDUX
-  // useDispatch lets us send  actions to Redux and run function
-  const dispatch = useDispatch();
-  //if user isAdmin, view edit and delete actions
-  const isAdmin = useSelector(getIsAdmin);
-  //console.log("isAdmin:", isAdmin);
-  const isAuth = useSelector(getIsAuth);
-  //console.log("isAuth:", isAuth);
+  // Get single destinations from context
+  const { getDestinationById } = useDestinations();
 
-  //run when page loads or id changes
+  //state to store single destination data
+  const [ singleDestination , setSingleDestination] = useState(null)
+
+  //use destinations from the server, when the page mounts and id changes
   useEffect(() => {
-    dispatch(getSingleDestination(id));
-  }, [dispatch, id]);
+    async function fetchDestination() {
+    const data = await getDestinationById(id);
+    setSingleDestination(data);
+  }
+
+    fetchDestination();
+  }, [id, getDestinationById]);
 
   // Prevent trying to access .id before the API has returned
   if (!singleDestination) {

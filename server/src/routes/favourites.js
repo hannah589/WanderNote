@@ -8,19 +8,15 @@ const auth = require("../middleware/auth")
 const controller = require("../controllers/favourites")
 
 //DEFINE ENDPOINTS: URL routes in an API
-//POST: create a new favourite notes
-//auth users only access
-router.post("/", auth, controller.postFavourite)
 
-//GET: favourite notes by id
-router.get("/:id", auth, controller.getFavouriteById)
+//GET: user's favourites list 
+router.get("/", auth, controller.getFavourites)
 
-//PUT: update favourite by id
+//POST: create/add favourite 
+router.post("/:destinationId", auth, controller.addFavourite)
+
+//DELETE favourite 
 //auth only access
-router.put("/:id", auth, controller.putFavourite)
-
-//DELETE favourite notes by id
-//auth only access
-router.delete("/:id", auth, controller.deleteFavourite)
+router.delete("/:destinationId", auth, controller.deleteFavourite)
 
 module.exports = router

@@ -3,7 +3,7 @@ import { Link, useNavigate } from 'react-router-dom'
 import styles from "./DestinationCard.module.css"
 import Button from "../components/Button"
 import { Heart, Pencil, Trash, MapPin } from 'lucide-react'
-//import optimiseImage from '../utils/optimiseImage'
+import optimiseImage from '../utils/optimiseImage'
 
 //CONTEXT
 import { useDestinations } from "../context/DestinationsContext";
@@ -51,8 +51,10 @@ function DestinationCard({id, image, city, continent, country }) {
       <Link to={`/destinations/${id}`}>
         <div className={styles.img_box}>
           <img
-            src={image}
-            alt={country} 
+            src={optimiseImage(image)}
+            alt={country || "Destination Image"} 
+            loading="lazy"
+            decoding="async"
           /> 
         </div>  
         <div className={styles.cardContent}>

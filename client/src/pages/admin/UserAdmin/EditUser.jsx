@@ -1,8 +1,6 @@
-
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useUser } from "../../../context/UserContext";
-import { is_Empty } from "../../../utils/validation";
 import Button from '../../../components/Button';
 
 
@@ -15,23 +13,58 @@ function EditUser() {
   const navigate = useNavigate();
 
   // Get state and update function from Context
-  const { userList, updateUser } = useUser();
-
-  // Find the user by id
-  const user = userList.find(user => user.id === id);
-
+  const { getUserById, updateUser } = useUser();
 
   // Create state for our form
   const [formData, setFormData] = useState({
-    id: user?.id,
-    firstName: user?.firstName || '',
-    lastName: user?.lastName || '',
-    email: user?.email || '',
-    image: user?.image || '',
-    isAdmin: user?.isAdmin,
-    errors: {}
+    id: '',
+    firstName: '',
+    lastName: '',
+    email: '',
+    image: '',
+    Admin: '',
+    password: '',
   });
 
+  const [isLoading, setIsLoading] = useState(false);
+
+  const [errors, setErrors] = useState({});
+  const [serverError, setServerError] = useState('');
+
+  useEffect(()=>{
+    async function fetchUser(){
+
+    try {
+      const user = await getUserById(id);
+      console.log(user)
+
+      // Check for a user after populating the form data
+      if (!user) {
+        return (
+          <section className="error">
+            <h2>User not found!!!</h2>
+          </section>
+        );
+      }
+
+      setFormData({
+        id: user?.id,
+        firstName: user?.firstName || '',
+        lastName: user?.lastName || '',
+        email: user?.email || '',
+        image: user?.image || '',
+        Admin: user?.isAdmin,
+        password: user?.password || '',
+        errors: {}
+      });
+    } catch (error) {
+      console.error('Error loading user:', error);
+    }
+  }
+
+  fetchUser()
+},[id, getUserById])
+   
   // Destructure form data
   const {
     firstName,
@@ -39,17 +72,8 @@ function EditUser() {
     email,
     image,
     isAdmin,
-    errors
+    password,
   } = formData;
-
-  // Check for a user after populating the form data
-  if (!user) {
-    return (
-      <section className="error">
-        <h2>User not found!!!</h2>
-      </section>
-    );
-  }
 
   // Update form state when an input changes
   function onChange(e) {
@@ -57,10 +81,12 @@ function EditUser() {
       ...prev,
       [e.target.name]: e.target.value
     }));
-  }
 
-  // Check if we can save
-  const canSave = firstName.trim() !== '' && lastName.trim() !== '' && email.trim() !== '';
+    setErrors(prev => ({
+      ...prev,
+      [e.target.name]: ''
+    }));
+  }
 
   // Handle form submit
   async function handleSubmit(e) {
@@ -75,51 +101,21 @@ function EditUser() {
       errors: {}
     }));
 
-    // Validate form fields
-    const newErrors = {};
-
-    if (is_Empty(firstName)) {
-      newErrors.firstName = 'First name is required';
-    }
-
-    if (is_Empty(lastName)) {
-      newErrors.lastName = 'Last name is required';
-    }
-
-    if (is_Empty(email)) {
-      newErrors.email = 'Email is required';
-    }
-
-    // Display validation errors
-    if (Object.keys(newErrors).length > 0) {
-      setFormData(prev => ({
-        ...prev,
-        errors: newErrors
-      }));
-      return;
-    }
-
     // Create updated user object
     const updUser = {
-      id: user.id,
+      id,
       firstName,
       lastName,
       email,
       image,
-      isAdmin
+      isAdmin,
+      password
     };
     console.log(updUser);
 
-    try {
-      if (canSave) {
-        console.log("Updating user...");
-        await updateUser(updUser);
-        // Redirect to user table
-        navigate('/admin/users');
-      }
-    } catch (err) {
-      console.log("Failed to update user", err);
-    }
+    updateUser(updUser);
+    // Redirect to user table
+    navigate('/admin/users');
   }
 
   return (
@@ -202,6 +198,23 @@ function EditUser() {
                 </div>
               )}
             </div>
+
+            <div className="input-group">
+            <label htmlFor="password">Password</label>
+            <input
+              type="password"
+              className={`form-control ${errors.password ? "is-invalid" : "is-valid"}`}
+              id="password"
+              placeholder="******"
+              name="password"
+              value={password}
+              onChange={onChange}
+            />
+            {/* Error message rendering */}
+            {errors.password && (
+              <div className="invalid-feedback">{errors.password}</div>
+            )}
+          </div>
 
             <div className='btnContainer'>
               <Button type="submit">

@@ -6,11 +6,13 @@ import DestinationCard from '../components/DestinationCard'
 import styles from './Home.module.css'
 import { Compass, Parasol, BuildingComplex, Landmark, MountainSnow, Trees, ArrowRight } from 'lucide-react';
 import { useDestinations } from "../context/DestinationsContext";
+import { useAdmin } from "../context/AdminContext"
 
 
 function Home() {
-  //state for category selection
-  const [selectedCategory, setSelectedCategory] = useState("all");
+
+  const { heroImage } = useAdmin();
+  console.log(heroImage);
 
   const { destinationsList, getAllDestinations } = useDestinations();
 
@@ -18,6 +20,18 @@ function Home() {
   useEffect(() => {
     getAllDestinations();
   }, []);
+
+  //state for category selection
+  const [selectedCategory, setSelectedCategory] = useState("all");
+
+  const categories = [
+  { value: "all", label: "All Destination", icon: Compass },
+  { value: "beach", label: "Beach", icon: Parasol },
+  { value: "culture", label: "Culture", icon: Landmark },
+  { value: "adventure", label: "Adventure", icon: MountainSnow },
+  { value: "city", label: "City", icon: BuildingComplex },
+  { value: "nature", label: "Nature", icon: Trees },
+];
 
   //filter category based off the category field, in the destinations database
   const filteredDestinations =
@@ -40,20 +54,10 @@ function Home() {
 
   return (
     <>
-    {/*
-      <div className={styles.bgImage}>
-        <div className={styles.hero}>
-          <h2>Discover places worth wandering to.</h2>
-          <div>
-            <SearchForm destinationList={destinations} />
-          </div>
-        </div>
-      </div>
-    */}
       <HeroSection 
         title="Find your next place to wander."
         subtitle="Search destinations, save your favourite places and keep all your travel notes in one place."
-        bgImage="https://images.unsplash.com/photo-1684325492820-63eae5bb6dd3?q=80&w=1374&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D"
+        bgImage={heroImage || "https://images.unsplash.com/photo-1684325492820-63eae5bb6dd3?q=80&w=1374&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D"}
       /> 
 
       <section>
@@ -62,39 +66,23 @@ function Home() {
           <Link to="/destinations" className={styles.link}>View All <ArrowRight/></Link>
         </div>
 
-        <div className={styles.categories}>
-          <button onClick={() => setSelectedCategory("all")} className={getPillClass("all")}>
-            <Compass />
-            All Destination
-          </button>
+       <div className={styles.categories}>
+        {categories.map((category) => {
+          {/*Cannot directly render Lucid Icons, as they're components. Var needs to be uppercase */}
+          const Icon = category.icon;
 
-          <button 
-            onClick={() => setSelectedCategory("beach")} className={getPillClass("beach")}
-          >
-            <Parasol />
-            Beach
-          </button>
-
-          <button onClick={() => setSelectedCategory("culture")} className={getPillClass("culture")}>
-            <Landmark />
-            Culture
-          </button>
-
-          <button onClick={() => setSelectedCategory("adventure")} className={getPillClass("adventure")}>
-            <MountainSnow />
-            Adventure
-          </button>
-
-          <button onClick={() => setSelectedCategory("city")} className={getPillClass("city")}>
-            <BuildingComplex />
-            City
-          </button>
-
-          <button onClick={() => setSelectedCategory("nature")} className={getPillClass("nature")}>
-            <Trees />
-            Nature
-          </button>
-        </div>
+          return (
+            <button
+              key={category.value}
+              onClick={() => setSelectedCategory(category.value)}
+              className={getPillClass(category.value)}
+            >
+              <Icon />
+              {category.label}
+            </button>
+          );
+        })}
+      </div>
 
       </section>
 

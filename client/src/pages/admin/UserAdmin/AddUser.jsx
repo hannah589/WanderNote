@@ -3,9 +3,8 @@ import { useState } from "react";
 import { useNavigate } from 'react-router-dom';
 // need action from userSlice
 import { useUser } from "../../../context/UserContext";
-// import validation
-import { is_Empty } from "../../../utils/validation";
 import Button from "../../../components/Button";
+//import { validation } from '../../../utils/validate'
 import styles from "../admin.module.css";
 
 function AddUser({onClose}) {
@@ -41,62 +40,12 @@ function AddUser({onClose}) {
   // Destructure the state.
   const { firstName, lastName, email, image, password, passwordCompare, errors } = formData;
 
-  // Set up, if we can save or not.
-  const canSave = firstName !== "" && email !== "";
 
   // The handleSubmit function
   function handleSubmit(e){
     e.preventDefault();
     console.log("HandleSubmit - add new user page");
 
-    // Validation.
-    // First name
-    if (is_Empty(firstName)) {
-      setFormData({
-        ...formData,
-        errors: { firstName: "First Name is required" },
-      });
-      return;
-    } else {
-      setFormData({ ...formData, errors: { firstName: "" } });
-    }
-    // last name
-    if (is_Empty(lastName)) {
-      setFormData({
-        ...formData,
-        errors: { lastName: "Last Name is required" },
-      });
-      return;
-    } else {
-      setFormData({ ...formData, errors: { lastName: "" } });
-    }
-    // email
-    if (is_Empty(email)) {
-      setFormData({ ...formData, errors: { email: "Email is required" } });
-      return;
-    } else {
-      setFormData({ ...formData, errors: { email: "" } });
-    }
-    // password
-    if (is_Empty(password)) {
-      setFormData({
-        ...formData,
-        errors: { password: "Password is required" },
-      });
-      return;
-    } else {
-      setFormData({ ...formData, errors: { password: "" } });
-    }
-    // passwordCompare
-    if (is_Empty(passwordCompare)) {
-      setFormData({
-        ...formData,
-        errors: { passwordCompare: "You haven't retyped your password" },
-      });
-      return;
-    } else {
-      setFormData({ ...formData, errors: { passwordCompare: "" } });
-    }
     // Test that the passwords match
     if (password !== passwordCompare) {
       setFormData({
@@ -108,25 +57,14 @@ function AddUser({onClose}) {
       setFormData({ ...formData, errors: { password: "" } });
     }
 
-    // image errors
-    // Set up a default flower image
-    let defaultImage =
-      "https://images.pexels.com/photos/632363/pexels-photo-632363.jpeg";
-    if (is_Empty(image)) {
-      console.log(defaultImage);
-      setFormData({ ...formData, image: defaultImage });
-    } else {
-      defaultImage = image;
-      console.log(`image: ${defaultImage}`);
-    }
 
     // if we can save the user.
     try {
-      if (canSave) {
+      
         setLoading(true)
         addUser({firstName, lastName, email, image, password});
         navigate('/admin/users')
-      }
+      
     } catch (err) {
       console.error(err);
     } finally {
@@ -198,6 +136,7 @@ function AddUser({onClose}) {
               <div className="invalid-feedback">{errors.image}</div>
             )}
           </div>
+          
           <div className="input-group">
             <label htmlFor="password">Password</label>
             <input

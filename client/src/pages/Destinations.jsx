@@ -12,7 +12,7 @@ function Destinations() {
   //use effect to get all destinations from the server, when the page mounts and mount when state changes
   useEffect(() => {
     getAllDestinations();
-  }, [getAllDestinations]);
+  }, []);
   
   //number of destinations
   const results = destinationsList.length;

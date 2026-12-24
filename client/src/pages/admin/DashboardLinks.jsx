@@ -1,5 +1,5 @@
 // Import NavLink from react-router, to link to admin pages
-import { NavLink } from "react-router";
+import { NavLink } from "react-router-dom";
 import { Users, MapPinHouse, ImageUp, Replace } from 'lucide-react';
 import styles from "./DashboardNav.module.css";
 

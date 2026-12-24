@@ -19,13 +19,13 @@ const admin = require('../middleware/admin');
 const router = express.Router();
 
 // Set up the storage for multer to use
-// This tell multer where to upload the file to.
+// This tell multer where to upload the file to: uploads folder 
 const storage = multer.diskStorage({
   destination: function(req, file, cb){
     cb(null, './uploads')
   },
   filename: function(req, file, cb){
-    cb(null, file.fieldname = file.originalname);
+    cb(null, file.originalname);
   }
 });
 
@@ -33,7 +33,7 @@ const storage = multer.diskStorage({
 const upload = multer({storage: storage});
 
 // upload image route
-router.post('/uploadImage', upload.single('file'), (req, res) => {
+router.post("/uploadImage", auth, admin, upload.single('file'), (req, res) => {
   console.log('/api/admin/uploadImage - POST');
   console.log(req.file);
 
@@ -42,7 +42,7 @@ router.post('/uploadImage', upload.single('file'), (req, res) => {
 
 // GetImageURL
 // This route will allows to get the URL of any uploaded Image.
-router.get('/getImageURL/:filename', (req, res) => {
+router.get('/getImageURL/:filename', auth, admin, (req, res) => {
   console.log('/api/admin/getImageURL - GET');
   const image = req.params.filename;
   console.log(image);
@@ -54,7 +54,7 @@ router.get('/getImageURL/:filename', (req, res) => {
 // getImageList
 // This route will read our upload directory
 // then return the list of files as an array.
-router.get('/getImageList', async(req, res) => {
+router.get('/getImageList', auth, admin, async(req, res) => {
   console.log('/api/admin/getImageList - GET');
   // define the directory
   const path = './uploads';
@@ -76,5 +76,7 @@ router.get('/getImageList', async(req, res) => {
     res.status(500).send(error.message);
   }
 });
+
+//router.delete("/delete/:name", auth, admin, controller.deleteHeroImage);
 
 module.exports = router;

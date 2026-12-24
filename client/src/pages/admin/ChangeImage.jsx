@@ -1,26 +1,46 @@
 // import useState, useSelector, useDispatch
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useAdmin } from "../../context/AdminContext";
 import Button from "../../components/Button";
 
 function ChangeImage(){
-  const { imageList, fetchImageURL } = useAdmin();
+  const { heroImage, imageList, fetchImageList, fetchImageURL } = useAdmin();
 
   // State to store image selected
-  const [image, setImage] = useState("");
+  const [selectedImage, setSelectedImage] = useState("");
+  const [message, setMessage] = useState('');
+
+  //fetch Image list when page load
+  useEffect(() => {
+    fetchImageList();
+  }, []);
 
   // handle change function
   function handleChange(e) {
-    setImage(e.target.value);
+    setSelectedImage(e.target.value)
+    setMessage('')
   }
 
   // Set up the function to change the image
-  function changeFile(e) {
-    e.preventDefault();
-    console.log("Change File...");
-    console.log(image);
-    fetchImageURL(image);
+  async function changeFile(e) {
+  e.preventDefault();
+
+  console.log("Selected filename:", selectedImage);
+
+  if (!selectedImage) return;
+
+  try {
+    const result = await fetchImageURL(selectedImage);
+
+    console.log("Returned image URL:", result);
+    console.log("Context hero image:", heroImage);
+
+    setMessage('Hero image successfully changed');
+  } catch (err) {
+    setMessage(err.message || 'Image change failed');
+    console.log('Error changing image', err);
   }
+}
 
   return (
     <>
@@ -30,16 +50,32 @@ function ChangeImage(){
       <div className="container">
         <div className="input-group">
           <label htmlFor="fileList">Select Image:</label>
-          <select id="fileList" value={image} onChange={handleChange}>
+          <select 
+            id="fileList" 
+            value={selectedImage} 
+            onChange={handleChange}
+          >
             <option value="">--- Please select and image ---</option>
             {imageList.map((imageName) => (
-              <option key={imageName} value={imageName}>
+              <option 
+                key={imageName} 
+                value={imageName}
+              >
                 {imageName}
               </option>
             ))}
           </select>
         </div>
-        <p>Image selected: {image}</p>
+        <div>
+          <h3>Current Image</h3>
+          {heroImage && <img src={heroImage} alt="Current hero image" />}
+        </div>
+        <div>
+          <h3>Selected Image</h3>
+          {selectedImage}
+        </div>
+          
+          {message && <p>{message}</p>}
         <div className="btnContainer">
           <Button onClick={changeFile}>Change Image</Button>
         </div>

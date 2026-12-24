@@ -126,11 +126,13 @@ svg{
 
   /* --- Color Palette --- */
   /* Primary & Brand Accents */
-  --color-primary: #2d4b5a;
+  --color-primary: #153443;
   --color-primary-hover: #223a46;
   --color-primary-container: #d2e4ef;
   --color-on-primary: #ffffff;
   --color-on-primary-container: #0c202c;
+
+  --box-shadow: 0px 0px 8px #ddd;
 
   /* Surface & Backgrounds */
   --color-surface: #fcf9f8;
@@ -259,12 +261,11 @@ section{
 ========================= */
 
 .form-container {
-  min-height: 100vh;
+  min-height: 85vh;
   display: flex;
   justify-content: center;
   align-items: center;
-  padding: 24px;
-  background: #f7f7fb;
+  
 }
 
 .form-box {
@@ -277,8 +278,6 @@ section{
   box-shadow: 0 4px 16px rgba(0, 0, 0, 0.06);
   color: var(--accent);
 }
-
-/* Header */
 
 /* Avatar hover */
 .avatar-trigger {
@@ -352,12 +351,6 @@ section{
   padding-bottom: 1em;
 }
 
-.input-group label {
-  font-size: 14px;
-  font-weight: 600;
-  color: #25252c;
-}
-
 .input-group input, select, textarea  {
   width: 100%;
   box-sizing: border-box;
@@ -366,7 +359,6 @@ section{
   border-radius: 8px;
   background: #ffffff;
   color: #17171c;
-  font-size: 16px;
   line-height: 1.4;
   transition: border-color 0.2s, box-shadow 0.2s;
 }
@@ -399,9 +391,10 @@ section{
   margin-bottom: 20px;
 }
 
-.input-group label {
-  margin-bottom: 8px;
-  font-weight: 500;
+.input-group label, .link {
+  margin-bottom: 4px;
+  color: #25252c;
+  font-weight: 600;
 }
 
 /* Select fields */

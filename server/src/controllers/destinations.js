@@ -47,7 +47,7 @@ module.exports = {
     try {
       console.log("/api/destinations - GET ALL called");
       // To get all data from a table in the database we use the findAll() method
-      // The model used tells the database which table we are getting data from
+      // The model used tells the database which table we are getting the data from
       const list = await Destination.findAll();
       // log out the response
       console.log("Destinations:", list);
@@ -100,9 +100,10 @@ module.exports = {
         category,
         tourismUrls,
       } = req.body;
-      // This method take in two objects.
-      // The data we wish to save
-      // The where object so we know which record/row we are changing
+      // The update method take in two objects.
+      // The data we are changing/saving
+      // & where object: which record/row we are changing
+      //[1] = changed row
       const updated = await Destination.update(
         {
           city,
@@ -138,10 +139,12 @@ module.exports = {
   //DELETE destination by id
   async deleteDestination(req, res) {
     try {
+      //get id from url/params
       //turn the id into a number to match the db
       let id = Number(req.params.id);
       console.log("API Deleting destination:", id);
       //deleted destination that matches the id
+      //if no where clause, deletes everything in the table
       const deleted = await Destination.destroy({
         where: { id: id },
       });
@@ -178,9 +181,9 @@ module.exports = {
           //filter the destinations from any of the these columns contain the search term
           where: {
             [Op.or]: [
-              { city: { [Op.like]: `%${search.trim()}%` } },
-              { country: { [Op.like]: `%${search.trim()}%` } },
-              { continent: { [Op.like]: `%${search.trim()}%` } }
+              { city: { [Op.like]: `%${search}%` } },
+              { country: { [Op.like]: `%${search}%` } },
+              { continent: { [Op.like]: `%${search}%` } }
             ]
           }
         });

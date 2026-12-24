@@ -1,12 +1,15 @@
-import { Fragment, useState } from 'react';
+import { useState } from 'react';
 import { Link, useNavigate } from "react-router-dom";
-import { useDispatch } from 'react-redux';
-import { register } from '../../slices/authSlice';
-import { is_Empty } from '../../utils/validation';
+import Button from '../../components/Button';
+import { Spinner } from "flowbite-react";
+import { useAuth } from '../../context/AuthContext';
+import { registerSchema } from '../../../validation/authSchema';
+import { validate } from '../../utils/validate';
 
 function SignUp() {
   const navigate = useNavigate();
-  const dispatch = useDispatch();
+ 
+  const { register } = useAuth();
 
   const [formData, setFormData] = useState({
     firstName: '',
@@ -15,10 +18,12 @@ function SignUp() {
     image: '',
     password: '',
     passwordCompare: '',
-    errors: {}
   });
 
-  const [registerStatus, setRegisterStatus] = useState('idle');
+  const [isLoading, setIsLoading] = useState(false);
+
+  const [errors, setErrors] = useState({});
+  const [serverError, setServerError] = useState('');
 
   const {
     firstName,
@@ -27,74 +32,48 @@ function SignUp() {
     image,
     password,
     passwordCompare,
-    errors
   } = formData;
 
   // Update form fields
-  const onChange = e => {
+  function onChange(e){
     setFormData({
       ...formData,
       [e.target.name]: e.target.value
     });
+
+    // Clear previous errors
+    setErrors(prev => ({
+      ...prev,
+      [e.target.name]: ''
+    }));
+
+    setServerError('');
   };
 
-  // Submit form
-  const handleSubmit = async e => {
+  async function handleSubmit(e){
     e.preventDefault();
+    console.log('Submit function - Register.jsx');
 
     // Create an object to hold validation errors
-    const newErrors = {};
-
-    if (is_Empty(firstName)) {
-      newErrors.firstName = 'First name is required';
-    }
-
-    if (is_Empty(lastName)) {
-      newErrors.lastName = 'Last name is required';
-    }
-
-    if (is_Empty(email)) {
-      newErrors.email = 'Email is required';
-    }
-
-    if (is_Empty(password)) {
-      newErrors.password = 'Password is required';
-    }
-
-    if (is_Empty(passwordCompare)) {
-      newErrors.passwordCompare = "You haven't retyped your password";
-    }
+    const newErrors = validate(registerSchema, formData);
+    setErrors(newErrors);
+    if (Object.keys(newErrors).length > 0) return;
 
     if (password !== passwordCompare) {
       newErrors.password = 'Passwords do not match';
     }
 
-    // Show validation errors
-    if (Object.keys(newErrors).length > 0) {
-      setFormData({
-        ...formData,
-        errors: newErrors
-      });
-      return;
-    }
-
-    // Clear previous errors
-    setFormData({
-      ...formData,
-      errors: {}
-    });
+    setIsLoading(true);
 
     try {
-      setRegisterStatus('pending');
-
       // Wait for registration to finish
-      await dispatch(register({
+      await register({
         firstName,
         lastName,
         email,
         image,
         password
-      })).unwrap();
+      });
 
       // Only redirect if registration succeeds
       navigate('/');
@@ -102,30 +81,22 @@ function SignUp() {
     } catch (err) {
       console.error('Registration failed:', err);
 
-      setFormData({
-        ...formData,
-        errors: {
-          ...formData.errors,
-          general: err?.message || 'Registration failed'
-        }
-      });
-
+      setServerError(err?.message || 'Unable to Register. Please try again.');
     } finally {
-      setRegisterStatus('idle');
+      setIsLoading(false);
     }
-  };
+  }
 
   return (
-    <Fragment>
-      <div className="login-container">
-        <div className="login-box">
+    <>
+      <div className="form-container">
+        <div className="form-box">
+          <form onSubmit={handleSubmit} noValidate>
 
-          <div className="heading">
-            <h1>Register</h1>
-            <p className="subtitle">Create an account</p>
-          </div>
-
-          <form onSubmit={handleSubmit}>
+            <div className="heading">
+              <h1>Register</h1>
+              <p className="subtitle">Create an account</p>
+            </div>
 
             <div className="input-group">
               <label htmlFor="firstName">First name</label>
@@ -136,9 +107,9 @@ function SignUp() {
                 placeholder="First Name"
                 value={firstName}
                 onChange={onChange}
-                className={`form-control ${errors.firstName ? "is-invalid" : ""}`}
+                className={errors.firstName ? "inputError" : ""}
               />
-              {errors.firstName && <div className="invalid-feedback">{errors.firstName}</div>}
+              {errors.firstName && <p className={errors.firstName ? "errorMessage" : ""}>{errors.firstName} </p>}
             </div>
 
             <div className="input-group">
@@ -179,6 +150,7 @@ function SignUp() {
                 value={image}
                 onChange={onChange}
               />
+              {errors.image && <p className={errors.image ? "errorMessage" : ""}>{errors.image}</p>}
             </div>
 
             <div className="input-group">
@@ -190,9 +162,9 @@ function SignUp() {
                 placeholder="Password"
                 value={password}
                 onChange={onChange}
-                className={`form-control ${errors.password ? "is-invalid" : ""}`}
+                className={errors.password ? "inputError" : ""}
               />
-              {errors.password && <div className="invalid-feedback">{errors.password}</div>}
+              {errors.password && <p className={errors.password ? "errorMessage": ""}>{errors.password}</p>}
             </div>
 
             <div className="input-group">
@@ -204,23 +176,19 @@ function SignUp() {
                 placeholder="Re-enter Password"
                 value={passwordCompare}
                 onChange={onChange}
-                className={`form-control ${errors.passwordCompare ? "is-invalid" : ""}`}
+                className={errors.passwordCompare ? "inputError" : ""}
               />
-              {errors.passwordCompare && <div className="invalid-feedback">{errors.passwordCompare}</div>}
+              {errors.passwordCompare && <p className={errors.passwordCompare ? "errorMessage" : ""}>{errors.passwordCompare}</p>}
             </div>
 
-            {errors.general && (
-              <div className="invalid-feedback">
-                {errors.general}
-              </div>
-            )}
+            {serverError && (<p className="errorMessage">{serverError}</p>)}
 
             <Button
               className="btn"
               type="submit"
-              disabled={registerStatus === 'pending'}
+              disabled={isLoading}
             >
-              Sign up
+              { isLoading ? <Spinner/> : "Sign up"}
             </Button>
 
             <p className="register">
@@ -231,7 +199,7 @@ function SignUp() {
           </form>
         </div>
       </div>
-    </Fragment>
+    </>
   );
 }
 

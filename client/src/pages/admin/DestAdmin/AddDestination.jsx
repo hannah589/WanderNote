@@ -6,7 +6,7 @@ import Button from '../../../components/Button';
 import destinationSchema from '../../../../validation/destinationSchema';
 import { validate } from '../../../utils/validate';
 
-function AddDestination() {
+function AddDestination({onClose}) {
   const navigate = useNavigate();
 
   const { addDestination } = useDestinations();

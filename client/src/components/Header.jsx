@@ -1,25 +1,21 @@
-import { NavLink, Link } from 'react-router-dom';
+import { NavLink, Link, useNavigate } from 'react-router-dom';
 import { Avatar, Dropdown, DropdownDivider, DropdownHeader, DropdownItem, Navbar, NavbarBrand, NavbarCollapse, NavbarLink, NavbarToggle,} from "flowbite-react";
-// import logout
-import { getIsAdmin, getIsAuth, logout } from '../slices/authSlice';
-// import useDispatch
-import { useDispatch, useSelector } from 'react-redux';
+import { useAuth } from '../context/AuthContext';
 //import RetractableSearch from './RetractableSearch';
 //import ThemeToggleButton from './ThemeToggleButton';
 
 function Header({ branding }) {
-  // Setup dispatch
-  const dispatch = useDispatch();
-  // Setup selectors
-  const isAdmin = useSelector(getIsAdmin);
-  const isAuth = useSelector(getIsAuth);
+  const navigate = useNavigate();
+
+  const { user, isAuth, isAdmin, logout } = useAuth();
   console.log('isAdmin:', isAdmin);
   console.log('isAuth:', isAuth);
   
   //logout function to dispatch the logout action
-  const leave = () => {
-    console.log('Logout Clicked');
-    dispatch(logout());
+  function handleLogout() {
+    console.log('Logout button clicked');
+    logout();
+    navigate("/login")
   }
 
   // Create some variables to store our JSX code
@@ -32,7 +28,7 @@ function Header({ branding }) {
   // AuthLinks
   const authLinks = (
     <>
-      <DropdownItem className="nav-link" onClick={leave}>Logout</DropdownItem>
+      <DropdownItem className="nav-link" onClick={handleLogout}>Logout</DropdownItem>
     </>
   )
   // create loginRegister links
@@ -42,7 +38,7 @@ function Header({ branding }) {
         <Link className="nav-link" to="/login">Login</Link>
       </DropdownItem>
       <DropdownItem>
-        <Link className="nav-link" to="/signup">Register</Link>
+        <Link className="nav-link" to="/register">Register</Link>
       </DropdownItem>
     </>
   )
@@ -73,25 +69,24 @@ function Header({ branding }) {
             label={
               <div className="avatar-trigger">
                 <Avatar
-                  alt="User settings"
-                  img="https://flowbite.com/docs/images/people/profile-picture-5.jpg"
+                  alt="User account settings"
+                  img={ user?.image || "https://flowbite.com/docs/images/people/profile-picture-5.jpg"}
                   rounded
                 />
               </div>
             }
           >
       
-            {/*<DropdownHeader>
-              <span className="block text-sm">Bonnie Green</span>
-              <span className="block truncate text-sm font-medium">name@flowbite.com</span>
+            { user &&(<DropdownHeader>
+              <span className="block text-sm">{user.firstName} {user.lastName}</span>
+              <span className="block truncate text-sm font-medium">{user.email}</span>
               <DropdownDivider className='divider'/>
-            </DropdownHeader>
-            */}
+            </DropdownHeader>)}
+      
             {/* Admin links */}
             { (isAdmin && isAuth) ? adminLinks : null}
             {/* Auth links / normal links */}
             { isAuth ? authLinks : loginRegisterLinks }
-            <DropdownDivider />
           </Dropdown>
           <NavbarToggle />
         </div>

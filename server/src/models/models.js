@@ -57,17 +57,24 @@ const User = sequelize.define("User", {
     type: DataTypes.BOOLEAN,
     defaultValue: false, // Default user is not an admin
   }
+}, {
+    tableName: 'Users',
+    timestamps: true
 });
 
 // Database functions - set as follows:
-// ModelName.prototype.FunctionName = function() { place you code here}
+// to add function to model:  ModelName.prototype.FunctionName = function() {code }
 User.prototype.signToken = function(payload){
   // Message signing
-  console.log('Signing token....');
+  console.log('Signing token...');
+  console.log('User ID:', this.id);
+  console.log('Admin status:', this.isAdmin);
   // Test payload
   console.log(payload);
+  
   // Sign the token with the payload and our secret
   // expires in 7 days
+  // generate a 512bit key
   const token = jwt.sign(payload, config.auth.jwtSecret, {
     expiresIn: "7d",
     algorithm: "HS512"
@@ -88,6 +95,7 @@ User.prototype.hashPwd = async function (password) {
   // return the hashedPassword
   return hashedPassword;
 }
+
 
 //Define model structure with sequelize.define.('TableName, {fields}')
 const Destination = sequelize.define('Destination', {
@@ -123,39 +131,33 @@ const Destination = sequelize.define('Destination', {
     //to set an array data type in MySQL, SQLite, PostgreSQL, MariaDB
   },
 }, {
-  //set the same data in the Destinations table
     tableName: 'Destinations',
     timestamps: true
 });
 
-/*
+
 const Favourite = sequelize.define('Favourite', {
-  travelNotes:{
-    type: DataTypes.STRING, 
+  id:{
+    type: DataTypes.INTEGER,
+    autoIncrement: true,
+    primaryKey: true 
   }, 
   userId: {
-    type: DataTypes.UUID,
+    type: DataTypes.INTEGER,
     allowNull: false,
-    references: {
-      model: "User", // model/table name
-      key: "id",
-    },
-    onDelete: "CASCADE", //If a user is deleted, all their connected data is also deleted automatically
-    onUpdate: "CASCADE", //If a user’s id changes, all related userId fields in other tables will automatically update.       
+    onDelete: "CASCADE", //If a user/dest is deleted, all their connected fav data are deleted automatically
+    onUpdate: "CASCADE", //If a user/ dest id changes, all associated fields will automatically update.       
   },
   destinationId: {
-    type: DataTypes.UUID,
+    type: DataTypes.INTEGER,
     allowNull: false,
-    references: {
-      model: "Destination", // model/table name
-      key: "id",
-    },
     onDelete: "CASCADE", 
     onUpdate: "CASCADE",       
   },
 });
 
 //Define table relationships
+// User associations
 //User has many favourites
 //one to many 
 User.hasMany(Favourite, {
@@ -168,6 +170,7 @@ Favourite.belongsTo(User, {
   foreignKey: "userId",
 });
 
+// Destination associations
 //Destination has many favourites
 //one to many 
 Destination.hasMany(Favourite, {
@@ -179,7 +182,63 @@ Destination.hasMany(Favourite, {
 Favourite.belongsTo(Destination, {
   foreignKey: "destinationId", 
 });
-*/
+
+//notes
+const Note = sequelize.define('Note', {
+  id:{
+    type: DataTypes.INTEGER,
+    autoIncrement: true,
+    primaryKey: true 
+  }, 
+  userId: {
+    type: DataTypes.INTEGER,
+    allowNull: false,
+    onDelete: "CASCADE", //If a user/dest is deleted, all their connected fav data are deleted automatically
+    onUpdate: "CASCADE", //If a user/ dest id changes, all associated fields will automatically update.       
+  },
+  destinationId: {
+    type: DataTypes.INTEGER,
+    allowNull: false,
+    onDelete: "CASCADE", 
+    onUpdate: "CASCADE",       
+  },
+  note: {
+
+  }
+}, {
+    tableName: 'Notes',
+    timestamps: true
+});
+
+
+//Define table relationships
+// User associations
+//User has many notes
+//one to many 
+User.hasMany(Note, {
+  foreignKey: "userId",
+});
+
+//note belongs to one user
+//one to one
+Note.belongsTo(User, {
+  foreignKey: "userId",
+});
+
+// Destination associations
+//Destination has many notes
+//one to many 
+Destination.hasMany(Note, {
+  foreignKey: "destinationId",
+});
+
+//Note belongs to one destination
+//one to one
+Note.belongsTo(Destination, {
+  foreignKey: "destinationId", 
+});
+
+
 
 //log out the models
 //console.log(sequelize.models)
@@ -193,7 +252,7 @@ db.Sequelize = Sequelize;
 //add models to the db object
 db.User = User;
 db.Destination = Destination;
-//db.Favourite = Favourite;
+db.Favourite = Favourite;
 
 //Export db models
 module.exports = db;

@@ -1,151 +1,144 @@
-import { useState, useEffect } from 'react'
+
+import { useState, useEffect } from 'react';
 import axios from 'axios';
 import setAuthToken from '../utils/setAuthToken';
+import { AuthContext } from './AuthContext';
 
-//import context define in context
-import { AuthContext } from "./AuthContext"
-
-// access the server: 'http://localhost:3001/api/auth';
 const baseURL = `${import.meta.env.VITE_API_URL}/auth`;
 
-export function AuthProvider({ children }){
-  const [user, setUser] = useState(null) 
-  const [token, setToken] = useState(localStorage.getItem('token') || null);
-  const [isAuth, setIsAuth] = useState(false);
-  const [isAdmin, setIsAdmin] = useState(false);
+export function AuthProvider({ children }) {
+
+  const [user, setUser] = useState(null);
+  const [token, setToken] = useState(null);
+  const [isLoading, setIsLoading] = useState(true);
 
   // Check existing token on app load
   useEffect(() => {
-    if (token) {
-      setAuthToken(token);
-      loadUser();
+
+    async function loadUser() {
+
+      const storedToken = localStorage.getItem('token');
+
+      if (!storedToken) {
+        setIsLoading(false);
+        return;
+      }
+
+      try {
+        // Set token in Axios headers
+        setAuthToken(storedToken);
+        setToken(storedToken);
+
+        // Get logged-in user
+        const res = await axios.get(baseURL);
+
+        setUser(res.data);
+
+      } catch (err) {
+        console.log('Error loading user:', err);
+
+        localStorage.removeItem('token');
+        setAuthToken(null);
+        setToken(null);
+        setUser(null);
+
+      } finally {
+        setIsLoading(false);
+      }
     }
+
+    loadUser();
+
   }, []);
 
   // Login
-  async function login({ email, password }){
+  async function login({ email, password }) {
+
     try {
-      const response = await axios.post(`${baseURL}/login`, {
+      // Send login request
+      const res = await axios.post(`${baseURL}/login`, {
         email,
         password
       });
 
-      if (response.data) {
-        localStorage.setItem('token', response.data.token);
-        setAuthToken(response.data.token);
-        setToken(response.data.token);
+      const newToken = res.data.token;
 
-        const res = await axios.get(baseURL);
+      // Store token
+      localStorage.setItem('token', newToken);
+      setAuthToken(newToken);
+      setToken(newToken);
 
-        setUser(res.data);
-        setIsAuth(true);
-        setIsAdmin(res.data.isAdmin);
+      // Get logged-in user
+      const userRes = await axios.get(baseURL);
 
-        return res.data;
-      }
+      setUser(userRes.data);
+
+      return userRes.data;
+
     } catch (err) {
-      console.log('Error logging in:', err.message);
-
-      setIsAuth(false);
-      setIsAdmin(false);
-      setUser(null);
-      setToken(null);
+      console.log('Error logging in:', err);
 
       localStorage.removeItem('token');
       setAuthToken(null);
-
-      return null;
-    }
-  };
-
-  // Load User
-  async function loadUser(){
-    try {
-      const res = await axios.get(baseURL);
-
-      setUser(res.data);
-      setIsAuth(true);
-      setIsAdmin(res.data.isAdmin);
-      setToken(localStorage.getItem('token'));
-
-      return res.data;
-    } catch (err) {
-      console.log('Error loading user:', err.message);
-
-      setIsAuth(false);
-      setIsAdmin(false);
-      setUser(null);
       setToken(null);
+      setUser(null);
 
-      localStorage.removeItem('token');
-      setAuthToken(null);
-
-      return null;
+      throw err;
     }
-  };
+  }
 
   // Register
-  async function register(userData){
+  async function register(newUserData) {
+
     try {
-      const response = await axios.post(`${baseURL}/register`, userData);
+      // Send registration request
+      const res = await axios.post(`${baseURL}/register`, newUserData);
 
-      if (response.data) {
-        localStorage.setItem('token', response.data.token);
-        setAuthToken(response.data.token);
-        setToken(response.data.token);
+      const newToken = res.data.token;
 
-        //send res, get logged in user
-        const res = await axios.get(`${baseURL}`);
+      // Store token
+      localStorage.setItem('token', newToken);
+      setAuthToken(newToken);
+      setToken(newToken);
 
-        setUser(res.data);
-        setIsAuth(true);
-        setIsAdmin(res.data.isAdmin);
+      // Get registered user
+      const userRes = await axios.get(baseURL);
 
-        return res.data;
-      }
+      setUser(userRes.data);
+
+      return userRes.data;
+
     } catch (err) {
-      console.log('Error registering:', err.message);
-
-      setIsAuth(false);
-      setIsAdmin(false);
-      setUser(null);
-      setToken(null);
+      console.log('Error registering:', err);
 
       localStorage.removeItem('token');
       setAuthToken(null);
+      setToken(null);
+      setUser(null);
 
-      return null;
+      throw err;
     }
-  };
+  }
 
   // Logout
-  function logout(){
+  function logout() {
     localStorage.removeItem('token');
     setAuthToken(null);
-
     setToken(null);
     setUser(null);
-    setIsAuth(false);
-    setIsAdmin(false);
-  };
+  }
 
-  
-  //return the provider to wrap around routes and use global state and it's function in the files that need them 
-  return(
+  return (
     <AuthContext.Provider value={{
-      user, 
+      user,
       token,
-      isAuth, 
-      isAdmin,
-      login, 
-      loadUser,
+      isAuth: !!user,
+      isAdmin: user?.isAdmin === true,
+      login,
       register,
       logout,
     }}>
       {children}
-    </AuthContext.Provider> 
-  )
+    </AuthContext.Provider>
+  );
 }
-
-
-
