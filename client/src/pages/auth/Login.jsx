@@ -142,7 +142,6 @@ function Login() {
 
           {/* Submit button */}
           <Button
-            className="login-btn w-full"
             type="submit"
             disabled={isLoading}
           >

@@ -1,50 +1,52 @@
-//Note: Must create db in MySQL first
-//import express, helmet, cors library
 const express = require("express");
-
-// Import db configurations
-const config = require("./config/config");
-//bring in sequelize and db from models folder
-//do not need to include file name with the folder, as it will automatically load in index.js
-const db = require("./models/models");
-
 const helmet = require("helmet"); //require and use
 const cors = require("cors");
-//bring in morgan for logger
+
+// Import db & configurations
+const config = require("./config/config");
+const corsOptions = require("./middleware/corsOptions");
+
+// Import sequelize and db from models folder
+const db = require("./models/models");
+
+// Import morgan logger
 const morgan = require('./middleware/logger')
 
-//import routes
+// Import routes
 const authRoutes = require("./routes/auth");
 const usersRoutes = require("./routes/users");
 const destinationsRoutes = require("./routes/destinations");
 const adminRoutes = require('./routes/admin');
 const favouritesRoutes = require("./routes/favourites");
+// const notesRoutes = require("./routes/notes");
 
-//initialize express app
+// Initialize express app
 const app = express();
-//secure cross-origin requests and data transfers between browsers and servers
-app.use(cors({
-  crossOriginResourcePolicy: { policy: "cross-origin" }
-}));
-//helmet: It sets HTTP response headers to secure node/express apps.
+
+// CORS: Allow permitted frontend origins
+app.use(cors(corsOptions));
+// Helmet: Set HTTP security headers to secure node/express apps.
 app.use(helmet({
   crossOriginResourcePolicy: { policy: "cross-origin" }
 }));
 
-// This will allow the server to 'serve' the images
+// This will allow the server to 'serve', upload the images
 app.use('/uploads', express.static('uploads', {
   crossOriginResourcePolicy: false
 }));
-//use morgan logger
+
+// Morgan logger
 app.use(morgan);
 
-//turn json response data into javascript object. Readable data, to read requests.
-//set up the server to handle json data
+// turn json response data into javascript object. Readable data, to read requests.
+// set up the server to handle json data
 app.use(express.json());
-//set up the server to handle urlencoded data
+// set up the server to handle urlencoded data
 app.use(express.urlencoded({ extended: true }));
 
-//test: tidb: http://localhost:3001/ localhost: 4000
+// Test API: 
+// TIDB: http://localhost:3001/ 
+// localhost: 4000
 app.get("/", (req, res) => {
   res.status(200).send("WanderNote API is working!");
 });

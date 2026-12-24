@@ -4,11 +4,9 @@
   width: 100%;
   max-width: 600px;
   height: 56px;
-
   background-color: white;
   border: 1px solid #d9dee2;
   border-radius: 12px;
-
   padding: 0 8px 0 16px;
   box-sizing: border-box;
 }
@@ -29,15 +27,18 @@
   flex: 1;
   min-width: 0;
   border: none;
- 
   padding: 0 12px;
-
+  color: #333;
   font-size: 16px;
- 
 }
 
 .searchForm input::placeholder {
   color: #7a858b;
+}
+
+.searchForm input:focus {
+  outline: none;
+  box-shadow: none;
 }
 
 .searchForm button {
