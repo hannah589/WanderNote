@@ -1,12 +1,12 @@
 // src/models/index.js
-//This file holds sequelize connection and defining the model for each table. The server will also create the tables in the db if they do not exist
+//This file holds the Sequelize connection and defines the model for each table. The server will also create the tables in the db if they do not exist
 //Note: db must exist before we can create the tables.
 
 //import Sequelize and DataTypes from the sequelize package
-// Sequelize is the ORM(object relational mapping) package, which uses functions to call the SQL and talk with the db
-//DataTypes to define datatype in each column/field in db
+// Sequelize is the ORM (object-relational mapping) package, which uses functions to call the SQL and talk with the db
+//DataTypes to define data types in each column/field in the db
 const { Sequelize, DataTypes } = require('sequelize')
-//Import JWT:auth token, Bcrypt: hash pw, db config file
+//Import JWT: auth token, Bcrypt: hash pw, db config file
 const jwt = require('jsonwebtoken');
 const bcrypt = require('bcrypt');
 const config = require('../config/config');
@@ -16,7 +16,7 @@ const db = {};
 console.log(config.db.options);
 
 //create a single instance of the sequelize connection, to connect sequelize with the db
-//this will initialize our db with configuration options in config
+//this will initialise our db with configuration options in config
 const sequelize = new Sequelize(
   config.db.database,
   config.db.username,
@@ -63,7 +63,7 @@ const User = sequelize.define("User", {
 });
 
 // Database functions - set as follows:
-// to add function to model:  ModelName.prototype.FunctionName = function() {code }
+// to add a function to model:  ModelName.prototype.FunctionName = function() {code }
 User.prototype.signToken = function(payload){
   // Sign the token with the payload and our secret
   // expires in 7 days
@@ -147,7 +147,7 @@ const Favourite = sequelize.define('Favourite', {
     onUpdate: "CASCADE", 
   },      
 }, {
-  // constraint, so user's can only favourite one destination
+  // constraint, so users can only favourite one destination
   tableName: 'Favourites',
   timestamps: true,
   indexes: [
@@ -214,7 +214,7 @@ const Note = sequelize.define('Note', {
 });
 
 
-//Define table relationships
+// Define table relationships
 // User associations
 // One User has many notes
 User.hasMany(Note, {
@@ -240,10 +240,6 @@ Note.belongsTo(Destination, {
   foreignKey: "destinationId", 
 });
 
-
-//log out the models
-//console.log(sequelize.models)
-
 //Set up access variables
 //add sequelize to our db object, to access sequelize connection
 db.sequelize = sequelize;
@@ -254,9 +250,9 @@ db.Sequelize = Sequelize;
 db.User = User;
 db.Destination = Destination;
 db.Favourite = Favourite;
-db.notes = Note;
+db.Note = Note;
 
 //Export db models
 module.exports = db;
-//to allow to use db operations (like, and, or etc)
+//to allow using db operations (like, or, etc)
 module.exports.Op = Sequelize.Op;
