@@ -4,7 +4,7 @@ import react, { reactCompilerPreset } from '@vitejs/plugin-react'
 import babel from '@rolldown/plugin-babel'
 import flowbiteReact from "flowbite-react/plugin/vite";
 
-// https://vite.dev/config/
+// Vite configuration
 export default defineConfig({
   plugins: [
     react(),
@@ -13,21 +13,20 @@ export default defineConfig({
     flowbiteReact()
   ],
   server: {
-    //CLIENT SIDE PORT
+    // CLIENT: Port used by the client-side development server
     port: 3000,
 
     proxy: { 
-      //SERVER SIDE PORT PROXY
-      //Proxy API requests from Vite to Express
-      //fetch("http://localhost:4000/api/auth/login") turns to fetch("/api/auth/login")
+      // SERVER: Proxy API requests from Vite to Express BACKEND
+      // E.g. fetch("http://localhost:4000/api/auth/login") 
+      // can be rewritten as fetch("/api/auth/login")
       '/api': {
-        //not https. this is a testing server
-        //location of the backend, express server
+        // Backend Express server address
         target: "http://localhost:4000",
-        //changes the http headers origin to the target server
+        // Changes the request's Origin header to match the target server
         changeOrigin: true,
-        //remove the secure
-        //if true, verifies HTTP certificates
+        // Disables SSL certificate verification (only relevant for HTTPS)
+        // Set to false because the local development server uses HTTP
         secure: false,
       },
     },
