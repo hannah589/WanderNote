@@ -59,7 +59,7 @@ app.use("/api/destinations", destinationsRoutes);
 app.use("/api/favourites", favouritesRoutes);
 //app.use("/api/notes", notesRoutes);
 
-//sequelize.sync() tells sequelize to create the tables, if they doesn't exist.
+//sequelize.sync() tells sequelize to create the tables, if they don't exist.
 //start server
 db.sequelize.sync().then(() => {
   app.listen(config.port, () => {
