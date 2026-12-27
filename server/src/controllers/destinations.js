@@ -33,7 +33,7 @@ module.exports = {
       // The create method will get a response back from the database
       // IT will either be an error or the record created.
       // log the response from the database
-      console.log(destination.toJSON());
+      // console.log(destination.toJSON());
       // Send the response from the database to the client
       res.status(201).json(destination);
     } catch (error) {

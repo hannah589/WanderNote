@@ -18,7 +18,7 @@ const usersRoutes = require("./routes/users");
 const destinationsRoutes = require("./routes/destinations");
 const adminRoutes = require('./routes/admin');
 const favouritesRoutes = require("./routes/favourites");
-// const notesRoutes = require("./routes/notes");
+//const notesRoutes = require("./routes/notes");
 
 // Initialize express app
 const app = express();
@@ -57,6 +57,7 @@ app.use('/api/admin', adminRoutes);
 app.use("/api/users", usersRoutes);
 app.use("/api/destinations", destinationsRoutes);
 app.use("/api/favourites", favouritesRoutes);
+//app.use("/api/notes", notesRoutes);
 
 //sequelize.sync() tells sequelize to create the tables, if they doesn't exist.
 //start server

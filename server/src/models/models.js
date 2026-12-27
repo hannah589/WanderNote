@@ -65,13 +65,6 @@ const User = sequelize.define("User", {
 // Database functions - set as follows:
 // to add function to model:  ModelName.prototype.FunctionName = function() {code }
 User.prototype.signToken = function(payload){
-  // Message signing
-  console.log('Signing token...');
-  console.log('User ID:', this.id);
-  console.log('Admin status:', this.isAdmin);
-  // Test payload
-  console.log(payload);
-  
   // Sign the token with the payload and our secret
   // expires in 7 days
   // generate a 512bit key
@@ -87,7 +80,6 @@ User.prototype.signToken = function(payload){
 // take in a plaintext password and return the hashed and salted password
 User.prototype.hashPwd = async function (password) {
   console.log('Hashing password....');
-  console.log(password);
   // Generate salt
   const salt = await bcrypt.genSalt(12);
   // hash password
@@ -152,8 +144,18 @@ const Favourite = sequelize.define('Favourite', {
     type: DataTypes.INTEGER,
     allowNull: false,
     onDelete: "CASCADE", 
-    onUpdate: "CASCADE",       
-  },
+    onUpdate: "CASCADE", 
+  },      
+}, {
+  // constraint, so user's can only favourite one destination
+  tableName: 'Favourites',
+  timestamps: true,
+  indexes: [
+    {
+      unique: true,
+      fields: ['userId', 'destinationId']
+    }
+  ]
 });
 
 //Define table relationships
@@ -183,7 +185,6 @@ Favourite.belongsTo(Destination, {
   foreignKey: "destinationId", 
 });
 
-/*
 //notes
 const Note = sequelize.define('Note', {
   id:{
@@ -204,7 +205,8 @@ const Note = sequelize.define('Note', {
     onUpdate: "CASCADE",       
   },
   note: {
-
+    type: DataTypes.TEXT,
+    allowNull: false,
   }
 }, {
     tableName: 'Notes',
@@ -214,31 +216,30 @@ const Note = sequelize.define('Note', {
 
 //Define table relationships
 // User associations
-//User has many notes
-//one to many 
+// One User has many notes
 User.hasMany(Note, {
   foreignKey: "userId",
 });
 
-//note belongs to one user
-//one to one
+// Each note belongs to one user
+// one to one
 Note.belongsTo(User, {
   foreignKey: "userId",
 });
 
 // Destination associations
-//Destination has many notes
+// One Destination can have many notes
 //one to many 
 Destination.hasMany(Note, {
   foreignKey: "destinationId",
 });
 
-//Note belongs to one destination
-//one to one
+// Each Note belongs to one destination
+// one to one
 Note.belongsTo(Destination, {
   foreignKey: "destinationId", 
 });
-*/
+
 
 //log out the models
 //console.log(sequelize.models)
@@ -253,6 +254,7 @@ db.Sequelize = Sequelize;
 db.User = User;
 db.Destination = Destination;
 db.Favourite = Favourite;
+db.notes = Note;
 
 //Export db models
 module.exports = db;
